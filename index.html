@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gadget Finds - Best Product Reviews</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            max-width: 1200px;
+            margin: 0 auto;
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active {
+            color: #667eea;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .hero h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Category Filter */
+        .category-filter {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #ff4757;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .product-badge.hot {
+            background: #ff6b6b;
+        }
+
+        .product-badge.trending {
+            background: #20bf6b;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-category {
+            color: #667eea;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin: 0.5rem 0;
+            font-weight: 600;
+        }
+
+        .product-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0.5rem 0;
+        }
+
+        .product-rating {
+            color: #f39c12;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .rating-count {
+            color: #999;
+            margin-left: 0.3rem;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        /* Newsletter Section */
+        .newsletter {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .newsletter h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .newsletter p {
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .newsletter-form {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+            gap: 0.5rem;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .newsletter-form button {
+            padding: 1rem 2rem;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .newsletter-form button:hover {
+            background: #000;
+        }
+
+        /* Footer */
+        footer {
+            background: #2d3748;
+            color: white;
+            padding: 3rem 0 1rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section ul li a {
+            color: #cbd5e0;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section ul li a:hover {
+            color: white;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.5rem;
+            text-decoration: none;
+        }
+
+        .copyright {
+            text-align: center;
+            padding: 2rem 0 0;
+            color: #cbd5e0;
+            font-size: 0.9rem;
+            border-top: 1px solid #4a5568;
+            margin-top: 2rem;
+        }
+
+        /* Admin Panel (Hidden by default) */
+        .admin-panel {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .admin-panel.show {
+            display: block;
+        }
+
+        .admin-panel h2 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .admin-panel form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .admin-btn {
+            background: #48bb78;
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .admin-btn:hover {
+            background: #38a169;
+        }
+
+        .secret-link {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            background: transparent;
+            cursor: pointer;
+            opacity: 0.1;
+            z-index: 1000;
+        }
+
+        .secret-link:hover {
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .category-filter {
+                flex-direction: column;
+                padding: 0 1rem;
+            }
+
+            .filter-btn {
+                width: 100%;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+
+            .newsletter-form button {
+                width: 100%;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Secret Admin Access (click to open admin panel) -->
+    <div class="secret-link" onclick="toggleAdmin()" title="Admin Access (Double Click)"></div>
+
+    <!-- Header -->
+    <header>
+        <h1>🔥 Gadget Finds</h1>
+        <p>Curated reviews of the coolest gadgets on AliExpress</p>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a onclick="filterProducts('all')" class="active">Home</a></li>
+            <li><a onclick="filterProducts('electronics')">Electronics</a></li>
+            <li><a onclick="filterProducts('gadgets')">Gadgets</a></li>
+            <li><a onclick="filterProducts('accessories')">Accessories</a></li>
+            <li><a onclick="filterProducts('trending')">Trending 🔥</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h2>Best AliExpress Finds</h2>
+            <p>I test and review the best products so you can shop with confidence. Get the best deals with my exclusive affiliate links!</p>
+        </section>
+
+        <!-- Category Filter -->
+        <div class="category-filter">
+            <button class="filter-btn active" onclick="filterProducts('all')">All Products</button>
+            <button class="filter-btn" onclick="filterProducts('electronics')">Electronics</button>
+            <button class="filter-btn" onclick="filterProducts('gadgets')">Gadgets</button>
+            <button class="filter-btn" onclick="filterProducts('accessories')">Accessories</button>
+            <button class="filter-btn" onclick="filterProducts('trending')">Trending</button>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="products-container" class="products-grid">
+            <!-- Products will be loaded here by JavaScript -->
+        </div>
+
+        <!-- Newsletter Section -->
+        <section class="newsletter">
+            <h3>Get Exclusive Deals!</h3>
+            <p>Subscribe to get early access to new product reviews and special discounts.</p>
+            <div class="newsletter-form">
+                <input type="email" placeholder="Enter your email" id="newsletter-email">
+                <button onclick="subscribeNewsletter()">Subscribe</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Admin Panel (Hidden by default) -->
+    <div id="admin-panel" class="admin-panel">
+        <h2>📝 Add New Product</h2>
+        <form id="product-form" onsubmit="addNewProduct(event)">
+            <div class="form-group">
+                <label for="product-name">Product Name *</label>
+                <input type="text" id="product-name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="product-description">Description *</label>
+                <textarea id="product-description" rows="3" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="product-price">Price ($) *</label>
+                <input type="number" id="product-price" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="product-image">Image URL *</label>
+                <input type="url" id="product-image" required placeholder="https://example.com/image.jpg">
+            </div>
+
+            <div class="form-group">
+                <label for="product-category">Category *</label>
+                <select id="product-category" required>
+                    <option value="electronics">Electronics</option>
+                    <option value="gadgets">Gadgets</option>
+                    <option value="accessories">Accessories</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="product-affiliate">AliExpress Affiliate Link *</label>
+                <input type="url" id="product-affiliate" required placeholder="https://www.aliexpress.com/...">
+            </div>
+
+            <div class="form-group">
+                <label for="product-rating">Rating (0-5)</label>
+                <input type="number" id="product-rating" min="0" max="5" step="0.1" value="4.5">
+            </div>
+
+            <div class="form-group">
+                <label for="product-badge">Badge (optional)</label>
+                <select id="product-badge">
+                    <option value="">None</option>
+                    <option value="hot">Hot 🔥</option>
+                    <option value="trending">Trending 📈</option>
+                    <option value="bestseller">Best Seller ⭐</option>
+                </select>
+            </div>
+
+            <button type="submit" class="admin-btn">➕ Add Product</button>
+        </form>
+        <p style="margin-top: 1rem; color: #666; font-size: 0.9rem;">* Products are saved in your browser temporarily. For permanent storage, we'll set up a database later.</p>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Gadget Finds</h4>
+                <p>Your trusted source for honest product reviews and the best deals on AliExpress.</p>
+                <div class="social-links">
+                    <a href="#">📺</a>
+                    <a href="#">📷</a>
+                    <a href="#">🐦</a>
+                    <a href="#">📘</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Disclaimer</h4>
+                <p>This site contains affiliate links. I may earn a commission if you make a purchase through these links at no extra cost to you.</p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2024 Gadget Finds. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Product Database (initial products)
+        let products = [
+            {
+                id: 1,
+                name: "Wireless Earbuds Pro",
+                description: "Premium sound quality with 40h battery life. IPX7 waterproof and wireless charging case.",
+                price: 39.99,
+                image: "https://images.unsplash.com/photo-1608156639585-b3a032ef9689?w=400&h=300&fit=crop",
+                category: "electronics",
+                rating: 4.8,
+                affiliateLink: "https://www.aliexpress.com/item/123456.html",
+                badge: "hot"
+            },
+            {
+                id: 2,
+                name: "Smart Watch Series 5",
+                description: "Track your fitness, heart rate, and sleep. Compatible with iOS and Android.",
+                price: 49.99,
+                image: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=400&h=300&fit=crop",
+                category: "electronics",
+                rating: 4.6,
+                affiliateLink: "https://www.aliexpress.com/item/123457.html",
+                badge: "trending"
+            },
+            {
+                id: 3,
+                name: "Portable Power Bank 20000mAh",
+                description: "Fast charging 3.0, 2 USB ports, LED display. Charge your devices 3x faster.",
+                price: 29.99,
+                image: "https://images.unsplash.com/photo-1609592424749-2d9a155bfc37?w=400&h=300&fit=crop",
+                category: "accessories",
+                rating: 4.7,
+                affiliateLink: "https://www.aliexpress.com/item/123458.html",
+                badge: ""
+            },
+            {
+                id: 4,
+                name: "4K Action Camera",
+                description: "Waterproof up to 30m, 4K 60fps video, 20MP photos. Includes mounts and accessories.",
+                price: 79.99,
+                image: "https://images.unsplash.com/photo-1589810264340-0f5b5f1d1b1a?w=400&h=300&fit=crop",
+                category: "gadgets",
+                rating: 4.5,
+                affiliateLink: "https://www.aliexpress.com/item/123459.html",
+                badge: "hot"
+            },
+            {
+                id: 5,
+                name: "LED Strip Lights 10m",
+                description: "Smart RGB lights with app control, music sync, and 16 million colors.",
+                price: 19.99,
+                image: "https://images.unsplash.com/photo-1557948206-747c6d3415b1?w=400&h=300&fit=crop",
+                category: "gadgets",
+                rating: 4.4,
+                affiliateLink: "https://www.aliexpress.com/item/123460.html",
+                badge: ""
+            },
+            {
+                id: 6,
+                name: "Laptop Stand Adjustable",
+                description: "Ergonomic aluminum stand, foldable and portable. Fits all laptops 10-16 inches.",
+                price: 25.99,
+                image: "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=400&h=300&fit=crop",
+                category: "accessories",
+                rating: 4.9,
+                affiliateLink: "https://www.aliexpress.com/item/123461.html",
+                badge: "bestseller"
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        // Function to display products
+        function displayProducts(filter = 'all') {
+            const container = document.getElementById('products-container');
+            if (!container) return;
+
+            let filteredProducts = products;
+            
+            if (filter !== 'all') {
+                if (filter === 'trending') {
+                    filteredProducts = products.filter(p => p.badge === 'hot' || p.badge === 'trending' || p.badge === 'bestseller');
+                } else {
+                    filteredProducts = products.filter(p => p.category === filter);
+                }
+            }
+
+            if (filteredProducts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; grid-column: 1/-1; padding: 3rem;">No products found in this category.</p>';
+                return;
+            }
+
+            container.innerHTML = filteredProducts.map(product => {
+                const ratingStars = '⭐'.repeat(Math.floor(product.rating)) + (product.rating % 1 ? '½' : '');
+                
+                return `
+                    <div class="product-card">
+                        ${product.badge ? `<div class="product-badge ${product.badge}">${product.badge.toUpperCase()}</div>` : ''}
+                        <img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.src='https://via.placeholder.com/400x300?text=Product+Image'">
+                        <div class="product-info">
+                            <span class="product-category">${product.category.toUpperCase()}</span>
+                            <h3 class="product-title">${product.name}</h3>
+                            <p class="product-description">${product.description}</p>
+                            <div class="product-rating">
+                                ${ratingStars} <span class="rating-count">(${product.rating})</span>
+                            </div>
+                            <div class="product-price">$${product.price.toFixed(2)}</div>
+                            <div class="product-actions">
+                                <a href="${product.affiliateLink}" target="_blank" rel="nofollow sponsored" class="btn btn-primary">💰 Check Price</a>
+                                <button class="btn btn-secondary" onclick="showDetails(${product.id})">📋 Details</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter products
+        function filterProducts(category) {
+            currentFilter = category;
+            
+            // Update active filter button
+            document.querySelectorAll('.filter-btn, nav a').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Find and activate the clicked element
+            const activeElement = Array.from(document.querySelectorAll('.filter-btn, nav a'))
+                .find(el => el.textContent.toLowerCase().includes(category) || 
+                           (category === 'all' && el.textContent === 'Home'));
+            if (activeElement) activeElement.classList.add('active');
+            
+            displayProducts(category);
+        }
+
+        // Show product details (you can expand this)
+        function showDetails(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                alert(`📦 ${product.name}\n\n${product.description}\n\nPrice: $${product.price}\nRating: ${product.rating}/5`);
+            }
+        }
+
+        // Toggle admin panel
+        function toggleAdmin() {
+            const panel = document.getElementById('admin-panel');
+            panel.classList.toggle('show');
+        }
+
+        // Add new product (temporary - saves to current session)
+        function addNewProduct(event) {
+            event.preventDefault();
+
+            const newProduct = {
+                id: products.length + 1,
+                name: document.getElementById('product-name').value,
+                description: document.getElementById('product-description').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                image: document.getElementById('product-image').value,
+                category: document.getElementById('product-category').value,
+                rating: parseFloat(document.getElementById('product-rating').value) || 4.5,
+                affiliateLink: document.getElementById('product-affiliate').value,
+                badge: document.getElementById('product-badge').value || ''
+            };
+
+            products.push(newProduct);
+            displayProducts(currentFilter);
+            
+            // Reset form and hide admin panel
+            document.getElementById('product-form').reset();
+            toggleAdmin();
+            
+            alert('✅ Product added successfully! (Temporary - will reset on page reload)');
+        }
+
+        // Newsletter subscription
+        function subscribeNewsletter() {
+            const email = document.getElementById('newsletter-email').value;
+            if (email) {
+                alert(`Thanks for subscribing! You'll get exclusive deals at ${email}`);
+                document.getElementById('newsletter-email').value = '';
+            } else {
+                alert('Please enter your email address.');
+            }
+        }
+
+        // Load products on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            displayProducts('all');
+            
+            // Set up navigation click handlers
+            document.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const text = e.target.textContent.toLowerCase();
+                    if (text.includes('home')) filterProducts('all');
+                    else if (text.includes('electronics')) filterProducts('electronics');
+                    else if (text.includes('gadgets')) filterProducts('gadgets');
+                    else if (text.includes('accessories')) filterProducts('accessories');
+                    else if (text.includes('trending')) filterProducts('trending');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
